@@ -89,6 +89,21 @@ const Reports: React.FC = () => {
   const salesColumns = [
     { key: 'receipt_number', header: 'Receipt #' },
     { key: 'created_at', header: 'Date', render: (sale: Sale) => formatDateTime(sale.created_at) },
+    { 
+      key: 'items', 
+      header: 'Items Sold', 
+      render: (sale: Sale) => (
+        <div className="space-y-1">
+          {sale.sale_items?.map((item, idx) => (
+            <div key={idx} className="text-sm">
+              <span className="font-medium">{item.product_name}</span>
+              <span className="text-muted-foreground"> × {item.quantity}</span>
+              <span className="text-muted-foreground ml-2">({formatCurrency(item.unit_price)} each)</span>
+            </div>
+          )) || <span className="text-muted-foreground">No items</span>}
+        </div>
+      ) 
+    },
     { key: 'payment_method', header: 'Payment', render: (sale: Sale) => <span className="capitalize">{sale.payment_method}</span> },
     { key: 'total_amount', header: 'Amount', render: (sale: Sale) => formatCurrency(Number(sale.total_amount)) },
   ];
@@ -220,12 +235,27 @@ const Reports: React.FC = () => {
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => exportToCSV(sales.map(s => ({
-                  receipt: s.receipt_number,
-                  date: formatDateTime(s.created_at),
-                  payment: s.payment_method,
-                  amount: s.total_amount
-                })), 'sales-report')}
+                onClick={() => exportToCSV(sales.flatMap(s => 
+                  s.sale_items?.map(item => ({
+                    receipt: s.receipt_number,
+                    date: formatDateTime(s.created_at),
+                    product_name: item.product_name,
+                    quantity: item.quantity,
+                    unit_price: item.unit_price,
+                    item_subtotal: item.subtotal,
+                    payment: s.payment_method,
+                    sale_total: s.total_amount
+                  })) || [{
+                    receipt: s.receipt_number,
+                    date: formatDateTime(s.created_at),
+                    product_name: 'N/A',
+                    quantity: 0,
+                    unit_price: 0,
+                    item_subtotal: 0,
+                    payment: s.payment_method,
+                    sale_total: s.total_amount
+                  }]
+                ), 'sales-report')}
               >
                 <Download className="h-4 w-4 mr-2" />
                 Export CSV

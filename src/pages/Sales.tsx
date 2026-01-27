@@ -44,26 +44,34 @@ const Sales: React.FC = () => {
     );
   }, [products, searchQuery]);
 
-  const addToCart = (product: Product) => {
+  const [quantityInput, setQuantityInput] = useState<number>(1);
+
+  const addToCart = (product: Product, qty: number = quantityInput) => {
+    const quantity = Math.max(1, qty);
     setCart((prev) => {
       const existing = prev.find((item) => item.product.id === product.id);
+      const currentQty = existing?.quantity || 0;
+      const newQty = currentQty + quantity;
+      
+      if (newQty > product.quantity) {
+        toast({
+          title: 'Not enough stock',
+          description: `Only ${product.quantity} items available (${currentQty} already in cart)`,
+          variant: 'destructive',
+        });
+        return prev;
+      }
+      
       if (existing) {
-        if (existing.quantity >= product.quantity) {
-          toast({
-            title: 'Not enough stock',
-            description: `Only ${product.quantity} items available`,
-            variant: 'destructive',
-          });
-          return prev;
-        }
         return prev.map((item) =>
           item.product.id === product.id
-            ? { ...item, quantity: item.quantity + 1 }
+            ? { ...item, quantity: newQty }
             : item
         );
       }
-      return [...prev, { product, quantity: 1 }];
+      return [...prev, { product, quantity }];
     });
+    setQuantityInput(1); // Reset after adding
   };
 
   const updateQuantity = (productId: string, delta: number) => {
@@ -145,16 +153,28 @@ const Sales: React.FC = () => {
         <div className="lg:col-span-2 space-y-4">
           <Card>
             <CardHeader>
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between flex-wrap gap-4">
                 <CardTitle>Products</CardTitle>
-                <div className="relative w-64">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                  <Input
-                    placeholder="Search or scan barcode..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    className="pl-9"
-                  />
+                <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm text-muted-foreground whitespace-nowrap">Qty:</span>
+                    <Input
+                      type="number"
+                      min={1}
+                      value={quantityInput}
+                      onChange={(e) => setQuantityInput(Math.max(1, Number(e.target.value)))}
+                      className="w-20 h-9"
+                    />
+                  </div>
+                  <div className="relative w-64">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input
+                      placeholder="Search or scan barcode..."
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      className="pl-9"
+                    />
+                  </div>
                 </div>
               </div>
             </CardHeader>
