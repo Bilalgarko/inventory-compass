@@ -28,7 +28,7 @@ const Sales: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [cart, setCart] = useState<CartItem[]>([]);
   const [discount, setDiscount] = useState(0);
-  const [taxRate, setTaxRate] = useState(7.5);
+  const [taxRate, setTaxRate] = useState(0.0);
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('cash');
   const [receiptModalOpen, setReceiptModalOpen] = useState(false);
   const [lastSale, setLastSale] = useState<any>(null);
