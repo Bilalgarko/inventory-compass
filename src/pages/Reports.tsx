@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Calendar, Download, FileText, TrendingUp } from 'lucide-react';
+import { Calendar, Download, FileText, TrendingUp, Package, AlertTriangle } from 'lucide-react';
 import { format } from 'date-fns';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -224,6 +224,7 @@ const Reports: React.FC = () => {
       <Tabs defaultValue="sales" className="space-y-4">
         <TabsList>
           <TabsTrigger value="sales">Sales Report</TabsTrigger>
+          <TabsTrigger value="stock">Stock Report</TabsTrigger>
           <TabsTrigger value="inventory">Inventory Valuation</TabsTrigger>
           <TabsTrigger value="analytics">Analytics</TabsTrigger>
         </TabsList>
@@ -266,6 +267,114 @@ const Reports: React.FC = () => {
                 columns={salesColumns}
                 data={sales}
                 emptyMessage="No sales in selected period"
+              />
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="stock" className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+            <Card>
+              <CardContent className="p-6">
+                <div className="flex items-center gap-4">
+                  <div className="p-3 rounded-full bg-primary/10">
+                    <Package className="h-6 w-6 text-primary" />
+                  </div>
+                  <div>
+                    <p className="text-sm text-muted-foreground">Total Products</p>
+                    <p className="text-2xl font-bold">{products.length}</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardContent className="p-6">
+                <div className="flex items-center gap-4">
+                  <div className="p-3 rounded-full bg-secondary">
+                    <FileText className="h-6 w-6 text-secondary-foreground" />
+                  </div>
+                  <div>
+                    <p className="text-sm text-muted-foreground">Total Units in Stock</p>
+                    <p className="text-2xl font-bold">{products.reduce((sum, p) => sum + p.quantity, 0)}</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardContent className="p-6">
+                <div className="flex items-center gap-4">
+                  <div className="p-3 rounded-full bg-destructive/10">
+                    <AlertTriangle className="h-6 w-6 text-destructive" />
+                  </div>
+                  <div>
+                    <p className="text-sm text-muted-foreground">Low Stock Items</p>
+                    <p className="text-2xl font-bold">{products.filter(p => p.quantity <= p.low_stock_threshold).length}</p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between">
+              <CardTitle>Current Stock Levels</CardTitle>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => exportToCSV(products.map(p => ({
+                  name: p.name,
+                  sku: p.sku,
+                  barcode: p.barcode || 'N/A',
+                  category: p.category?.name || 'Uncategorized',
+                  quantity_available: p.quantity,
+                  low_stock_threshold: p.low_stock_threshold,
+                  stock_status: p.quantity <= p.low_stock_threshold ? 'LOW STOCK' : 'In Stock',
+                  cost_price: p.cost_price,
+                  selling_price: p.selling_price,
+                  stock_value: p.quantity * p.cost_price
+                })), 'stock-report')}
+              >
+                <Download className="h-4 w-4 mr-2" />
+                Export Stock Report
+              </Button>
+            </CardHeader>
+            <CardContent>
+              <DataTable
+                columns={[
+                  { key: 'name', header: 'Product Name' },
+                  { key: 'sku', header: 'SKU' },
+                  { key: 'category', header: 'Category', render: (p: Product) => p.category?.name || 'Uncategorized' },
+                  { 
+                    key: 'quantity', 
+                    header: 'Qty Available',
+                    render: (p: Product) => (
+                      <span className={cn(
+                        "font-semibold",
+                        p.quantity <= p.low_stock_threshold && "text-destructive"
+                      )}>
+                        {p.quantity}
+                      </span>
+                    )
+                  },
+                  { key: 'low_stock_threshold', header: 'Reorder Level' },
+                  { 
+                    key: 'status', 
+                    header: 'Status',
+                    render: (p: Product) => (
+                      <span className={cn(
+                        "px-2 py-1 rounded-full text-xs font-medium",
+                        p.quantity <= p.low_stock_threshold 
+                          ? "bg-destructive/10 text-destructive" 
+                          : "bg-primary/10 text-primary"
+                      )}>
+                        {p.quantity <= p.low_stock_threshold ? 'Low Stock' : 'In Stock'}
+                      </span>
+                    )
+                  },
+                  { key: 'selling_price', header: 'Unit Price', render: (p: Product) => formatCurrency(p.selling_price) },
+                  { key: 'stock_value', header: 'Stock Value', render: (p: Product) => formatCurrency(p.quantity * p.cost_price) },
+                ]}
+                data={products}
+                emptyMessage="No products in stock"
               />
             </CardContent>
           </Card>

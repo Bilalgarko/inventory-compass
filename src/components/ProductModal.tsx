@@ -29,6 +29,13 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Product, Category } from '@/types/database';
 
+const generateSKU = () => {
+  const prefix = 'SKU';
+  const timestamp = Date.now().toString(36).toUpperCase();
+  const random = Math.random().toString(36).substring(2, 6).toUpperCase();
+  return `${prefix}-${timestamp}-${random}`;
+};
+
 const productSchema = z.object({
   name: z.string().min(1, 'Product name is required').max(100),
   sku: z.string().min(1, 'SKU is required').max(50),
@@ -91,7 +98,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
     } else {
       form.reset({
         name: '',
-        sku: '',
+        sku: generateSKU(),
         category_id: '',
         cost_price: 0,
         selling_price: 0,
@@ -101,7 +108,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
         description: '',
       });
     }
-  }, [product, form]);
+  }, [product, form, open]);
 
   const handleSubmit = (data: ProductFormData) => {
     onSubmit({
@@ -151,7 +158,18 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                         <FormItem>
                           <FormLabel>SKU</FormLabel>
                           <FormControl>
-                            <Input placeholder="SKU-001" {...field} />
+                            <div className="flex gap-2">
+                              <Input placeholder="SKU-001" {...field} className="flex-1" />
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="icon"
+                                onClick={() => form.setValue('sku', generateSKU())}
+                                title="Generate new SKU"
+                              >
+                                ↻
+                              </Button>
+                            </div>
                           </FormControl>
                           <FormMessage />
                         </FormItem>
