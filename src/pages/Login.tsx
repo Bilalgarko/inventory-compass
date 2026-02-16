@@ -183,7 +183,7 @@ const Login: React.FC = () => {
                         <FormItem>
                           <FormLabel>Full Name</FormLabel>
                           <FormControl>
-                            <Input placeholder="Bilal Idris Garko" {...field} />
+                            <Input placeholder="Bilal Idris" {...field} />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
