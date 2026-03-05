@@ -64,16 +64,12 @@ export function DataTable<T extends { id: string }>({
           </TableRow>
         </TableHeader>
         <TableBody>
-          <motion.tbody
-            variants={staggerContainer}
-            initial="initial"
-            animate="animate"
-            className="contents"
-          >
             {data.map((item) => (
               <motion.tr
                 key={item.id}
                 variants={tableRow}
+                initial="initial"
+                animate="animate"
                 className={`border-b transition-colors hover:bg-muted/50 ${
                   onRowClick ? 'cursor-pointer' : ''
                 }`}
@@ -88,7 +84,6 @@ export function DataTable<T extends { id: string }>({
                 ))}
               </motion.tr>
             ))}
-          </motion.tbody>
         </TableBody>
       </Table>
     </div>
