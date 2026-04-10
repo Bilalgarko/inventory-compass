@@ -332,6 +332,7 @@ const Login: React.FC = () => {
             </Tabs>
           </CardContent>
         </Card>
+        )}
       </motion.div>
     </div>
   );
