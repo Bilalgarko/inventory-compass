@@ -128,6 +128,65 @@ const Login: React.FC = () => {
           </p>
         </div>
 
+        {forgotPassword ? (
+          <Card>
+            <CardHeader>
+              <button
+                onClick={() => { setForgotPassword(false); setError(null); setResetSent(false); }}
+                className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground mb-2"
+              >
+                <ArrowLeft className="h-4 w-4" /> Back to login
+              </button>
+              <CardTitle>Reset Password</CardTitle>
+              <CardDescription>
+                Enter your email and we'll send you a link to reset your password
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              {error && (
+                <motion.div
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: 'auto' }}
+                  className="mb-4 p-3 rounded-md bg-destructive/10 text-destructive text-sm"
+                >
+                  {error}
+                </motion.div>
+              )}
+              {resetSent ? (
+                <div className="text-center space-y-3">
+                  <div className="p-3 rounded-md bg-primary/10 text-primary text-sm">
+                    Password reset link sent! Check your email inbox and click the link to reset your password.
+                  </div>
+                  <Button variant="outline" onClick={() => { setForgotPassword(false); setResetSent(false); }} className="w-full">
+                    Back to Login
+                  </Button>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <label className="text-sm font-medium">Email</label>
+                    <Input
+                      type="email"
+                      placeholder="email@example.com"
+                      value={resetEmail}
+                      onChange={(e) => setResetEmail(e.target.value)}
+                    />
+                  </div>
+                  <Button onClick={handleForgotPassword} className="w-full" disabled={isLoading}>
+                    {isLoading ? (
+                      <>
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        Sending...
+                      </>
+                    ) : (
+                      'Send Reset Link'
+                    )}
+                  </Button>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        ) : (
         <Card>
           <CardHeader>
             <CardTitle>Welcome</CardTitle>
