@@ -191,6 +191,13 @@ const Login: React.FC = () => {
                         'Sign In'
                       )}
                     </Button>
+                    <button
+                      type="button"
+                      onClick={() => { setForgotPassword(true); setError(null); setResetSent(false); }}
+                      className="w-full text-sm text-primary hover:underline"
+                    >
+                      Forgot your password?
+                    </button>
                   </form>
                 </Form>
               </TabsContent>
