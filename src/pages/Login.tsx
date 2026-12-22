@@ -4,7 +4,7 @@ import { useNavigate, Navigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { TrendingUp, Loader2, ArrowLeft } from 'lucide-react';
+import { TrendingUp, Loader2, ArrowLeft, Eye, EyeOff } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -46,6 +46,9 @@ const Login: React.FC = () => {
   const [forgotPassword, setForgotPassword] = useState(false);
   const [resetEmail, setResetEmail] = useState('');
   const [resetSent, setResetSent] = useState(false);
+  const [showLoginPassword, setShowLoginPassword] = useState(false);
+  const [showSignupPassword, setShowSignupPassword] = useState(false);
+  const [showSignupConfirmPassword, setShowSignupConfirmPassword] = useState(false);
 
   const handleForgotPassword = async () => {
     if (!resetEmail) {
@@ -234,7 +237,19 @@ const Login: React.FC = () => {
                         <FormItem>
                           <FormLabel>Password</FormLabel>
                           <FormControl>
-                            <Input type="password" placeholder="••••••••" {...field} />
+                            <div className="relative">
+                              <Input type={showLoginPassword ? 'text' : 'password'} placeholder="••••••••" className="pr-10" {...field} />
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                className="absolute right-1 top-1/2 h-8 w-8 -translate-y-1/2"
+                                aria-label={showLoginPassword ? 'Hide password' : 'Show password'}
+                                onClick={() => setShowLoginPassword((visible) => !visible)}
+                              >
+                                {showLoginPassword ? <EyeOff /> : <Eye />}
+                              </Button>
+                            </div>
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -297,7 +312,19 @@ const Login: React.FC = () => {
                         <FormItem>
                           <FormLabel>Password</FormLabel>
                           <FormControl>
-                            <Input type="password" placeholder="••••••••" {...field} />
+                            <div className="relative">
+                              <Input type={showSignupPassword ? 'text' : 'password'} placeholder="••••••••" className="pr-10" {...field} />
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                className="absolute right-1 top-1/2 h-8 w-8 -translate-y-1/2"
+                                aria-label={showSignupPassword ? 'Hide password' : 'Show password'}
+                                onClick={() => setShowSignupPassword((visible) => !visible)}
+                              >
+                                {showSignupPassword ? <EyeOff /> : <Eye />}
+                              </Button>
+                            </div>
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -310,7 +337,19 @@ const Login: React.FC = () => {
                         <FormItem>
                           <FormLabel>Confirm Password</FormLabel>
                           <FormControl>
-                            <Input type="password" placeholder="••••••••" {...field} />
+                            <div className="relative">
+                              <Input type={showSignupConfirmPassword ? 'text' : 'password'} placeholder="••••••••" className="pr-10" {...field} />
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                className="absolute right-1 top-1/2 h-8 w-8 -translate-y-1/2"
+                                aria-label={showSignupConfirmPassword ? 'Hide password' : 'Show password'}
+                                onClick={() => setShowSignupConfirmPassword((visible) => !visible)}
+                              >
+                                {showSignupConfirmPassword ? <EyeOff /> : <Eye />}
+                              </Button>
+                            </div>
                           </FormControl>
                           <FormMessage />
                         </FormItem>
